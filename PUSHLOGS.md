@@ -30,3 +30,16 @@ Rules: append-only and one entry per prompt run.
   - scripts/pushlog.mjs
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-17T23:30:01.937Z | Ω-MART-TRACKING-001 | codex
+- timestamp: 2026-02-17T23:30:01.937Z
+- prompt_id: Ω-MART-TRACKING-001
+- ai: codex
+- summary: Add config-driven attribution capture and tracking event integrity checks
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-17T23:29:26.903Z
+- changed_files:
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+- commit_message: chore: add pushlogs instrumentation
+

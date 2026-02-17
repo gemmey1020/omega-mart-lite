@@ -9,6 +9,11 @@ import {
   toWhatsAppItems,
   useCartStore,
 } from './features/cart/cartStore'
+import {
+  captureAttributionOnce,
+  configureTracking,
+  trackEvent,
+} from './lib/tracking'
 import { generateWhatsAppLink } from './lib/whatsapp'
 import { SignatureLayer } from './ui/SignatureLayer'
 import './App.css'
@@ -22,6 +27,11 @@ function AppShell() {
     document.title = config.brand.name
   }, [config.brand.name])
 
+  useEffect(() => {
+    configureTracking({ events: config.tracking.events, debug: false })
+    captureAttributionOnce(config.tracking.attributionKeys)
+  }, [config.tracking.attributionKeys, config.tracking.events])
+
   const cartItemCount = useMemo(() => selectCartItemCount(cartState), [cartState])
   const subtotal = useMemo(() => selectCartSubtotal(cartState), [cartState])
   const total = subtotal + config.money.deliveryFee
@@ -29,10 +39,39 @@ function AppShell() {
 
   const handleAddToCart = (product: CatalogItem) => {
     dispatch({ type: 'ADD_ITEM', payload: product })
+    trackEvent('add_to_cart', {
+      product: {
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        qty: 1,
+      },
+    })
+    setIsCartOpen(true)
+  }
+
+  const handleOpenCartDrawer = () => {
+    trackEvent('begin_checkout', {
+      cart: {
+        itemCount: cartItemCount,
+        subtotal,
+        deliveryFee: config.money.deliveryFee,
+        total,
+      },
+    })
     setIsCartOpen(true)
   }
 
   const handleCheckout = () => {
+    trackEvent('begin_checkout', {
+      cart: {
+        itemCount: cartItemCount,
+        subtotal,
+        deliveryFee: config.money.deliveryFee,
+        total,
+      },
+    })
+
     const checkoutUrl = generateWhatsAppLink(
       config.contact.whatsappPhoneE164,
       checkoutItems,
@@ -46,6 +85,16 @@ function AppShell() {
         total: config.copy.total,
       },
     )
+
+    trackEvent('whatsapp_click', {
+      cart: {
+        itemCount: cartItemCount,
+        subtotal,
+        deliveryFee: config.money.deliveryFee,
+        total,
+      },
+    })
+
     window.location.assign(checkoutUrl)
   }
 
@@ -56,7 +105,7 @@ function AppShell() {
           <button
             type="button"
             className="app-shell__cart-toggle"
-            onClick={() => setIsCartOpen(true)}
+            onClick={handleOpenCartDrawer}
           >
             {`${config.copy.openCart} (${cartItemCount})`}
           </button>

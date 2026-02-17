@@ -7,6 +7,11 @@ const REPORTS_DIR = path.join(ROOT, 'reports')
 const STORE_CONFIG_PATH = path.join(ROOT, 'public', 'config', 'store.config.json')
 const CONFIG_SCHEMA_PATH = path.join(ROOT, 'public', 'config', 'config.schema.json')
 const HARD_CODE_ALLOWLIST_PATH = path.join(ROOT, 'HARDCODE_ALLOWLIST.txt')
+const REQUIRED_TRACKING_EVENTS = [
+  'add_to_cart',
+  'begin_checkout',
+  'whatsapp_click',
+]
 
 const SUPPORTED_CONFIG_VERSIONS = ['1.0.0', '1.1.0']
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.json', '.css', '.html'])
@@ -326,6 +331,68 @@ function runGateWhatsAppIntegrity() {
   }
 }
 
+function runGateTrackingIntegrity() {
+  const config = readJson(STORE_CONFIG_PATH)
+  const tracking = isPlainObject(config) && isPlainObject(config.tracking)
+    ? config.tracking
+    : null
+
+  if (tracking === null) {
+    throw new GateError('TRACKING_OBJECT_INVALID')
+  }
+
+  const events = tracking.events
+  const attributionKeys = tracking.attributionKeys
+
+  if (!Array.isArray(events)) {
+    throw new GateError('TRACKING_EVENTS_INVALID', {
+      reason: 'tracking.events must be an array',
+    })
+  }
+
+  if (
+    events.some((event) => typeof event !== 'string' || event.trim().length === 0)
+  ) {
+    throw new GateError('TRACKING_EVENTS_INVALID', {
+      reason: 'tracking.events must contain non-empty strings',
+    })
+  }
+
+  if (!Array.isArray(attributionKeys)) {
+    throw new GateError('TRACKING_ATTRIBUTION_KEYS_INVALID', {
+      reason: 'tracking.attributionKeys must be an array',
+    })
+  }
+
+  if (
+    attributionKeys.some(
+      (key) => typeof key !== 'string' || key.trim().length === 0,
+    )
+  ) {
+    throw new GateError('TRACKING_ATTRIBUTION_KEYS_INVALID', {
+      reason: 'tracking.attributionKeys must contain non-empty strings',
+    })
+  }
+
+  const missingRequiredEvents = REQUIRED_TRACKING_EVENTS.filter(
+    (event) => !events.includes(event),
+  )
+
+  if (missingRequiredEvents.length > 0) {
+    throw new GateError('TRACKING_REQUIRED_EVENTS_MISSING', {
+      missingRequiredEvents,
+      requiredEvents: REQUIRED_TRACKING_EVENTS,
+      configuredEvents: events,
+    })
+  }
+
+  return {
+    eventsCount: events.length,
+    attributionKeysCount: attributionKeys.length,
+    requiredEvents: REQUIRED_TRACKING_EVENTS,
+  }
+}
+
 function toMarkdown(gates, status) {
   const lines = [`# GATES ${status}`, '']
   for (const gate of gates) {
@@ -387,6 +454,7 @@ function run() {
     { name: 'Gate 1: Schema Validation', run: runGateSchemaValidation },
     { name: 'Gate 2: Hardcode Scan', run: runGateHardcodeScan },
     { name: 'Gate 3: WhatsApp Integrity', run: runGateWhatsAppIntegrity },
+    { name: 'Gate 4: Tracking Integrity', run: runGateTrackingIntegrity },
   ]
 
   let failed = false
