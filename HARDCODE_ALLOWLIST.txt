@@ -1,0 +1,3 @@
+# HARDCODE_ALLOWLIST.txt
+# Add exact strings or regex patterns that are allowed to appear in src/public
+# Keep this list minimal. Prefer moving values into config.

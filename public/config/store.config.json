@@ -1,0 +1,53 @@
+{
+  "configVersion": "1.0.0",
+  "brand": {
+    "name": "Omega Mart Lite",
+    "tagline": "WhatsApp-first storefront",
+    "locale": "ar-EG"
+  },
+  "contact": {
+    "whatsappPhoneE164": "+201000000000",
+    "businessName": "Omega Seller"
+  },
+  "money": {
+    "currency": "EGP",
+    "deliveryFee": 60,
+    "taxPercent": 0
+  },
+  "theme": {
+    "background": "#09090b",
+    "surface": "rgba(255,255,255,0.06)",
+    "text": "#e4e4e7",
+    "mutedText": "#a1a1aa",
+    "accent": "#22d3ee",
+    "accent2": "#0ea5e9",
+    "hudGrid": true,
+    "noise": true,
+    "meshStops": ["#0ea5e933", "#22d3ee22", "#a855f722"]
+  },
+  "tracking": {
+    "events": ["view_item", "add_to_cart", "begin_checkout", "whatsapp_click"],
+    "attributionKeys": ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer"]
+  },
+  "catalog": {
+    "categories": ["Sandwiches", "Drinks", "Desserts"],
+    "products": [
+      {
+        "id": "p-001",
+        "title": "Chicken Sandwich",
+        "price": 120,
+        "category": "Sandwiches",
+        "image": "/images/products/chicken.jpg",
+        "notePrompt": "Any notes for this item?"
+      },
+      {
+        "id": "p-002",
+        "title": "Iced Coffee",
+        "price": 70,
+        "category": "Drinks",
+        "image": "/images/products/coffee.jpg",
+        "notePrompt": "Sugar level?"
+      }
+    ]
+  }
+}

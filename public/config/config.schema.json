@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omega.example/schema/omega-mart-lite.config.schema.json",
+  "title": "Omega Mart Lite Config",
+  "type": "object",
+  "required": ["configVersion", "brand", "contact", "money", "theme", "tracking", "catalog"],
+  "properties": {
+    "configVersion": { "type": "string", "minLength": 1 },
+    "brand": {
+      "type": "object",
+      "required": ["name", "tagline", "locale"],
+      "properties": {
+        "name": { "type": "string" },
+        "tagline": { "type": "string" },
+        "locale": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "contact": {
+      "type": "object",
+      "required": ["whatsappPhoneE164", "businessName"],
+      "properties": {
+        "whatsappPhoneE164": { "type": "string", "pattern": "^\\+\\d{7,15}$" },
+        "businessName": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "money": {
+      "type": "object",
+      "required": ["currency", "deliveryFee", "taxPercent"],
+      "properties": {
+        "currency": { "type": "string", "minLength": 1 },
+        "deliveryFee": { "type": "number", "minimum": 0 },
+        "taxPercent": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "additionalProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "required": ["background", "surface", "text", "mutedText", "accent", "accent2", "hudGrid", "noise", "meshStops"],
+      "properties": {
+        "background": { "type": "string" },
+        "surface": { "type": "string" },
+        "text": { "type": "string" },
+        "mutedText": { "type": "string" },
+        "accent": { "type": "string" },
+        "accent2": { "type": "string" },
+        "hudGrid": { "type": "boolean" },
+        "noise": { "type": "boolean" },
+        "meshStops": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      },
+      "additionalProperties": false
+    },
+    "tracking": {
+      "type": "object",
+      "required": ["events", "attributionKeys"],
+      "properties": {
+        "events": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "attributionKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      },
+      "additionalProperties": false
+    },
+    "catalog": {
+      "type": "object",
+      "required": ["categories", "products"],
+      "properties": {
+        "categories": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "products": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "price", "category", "image", "notePrompt"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "title": { "type": "string", "minLength": 1 },
+              "price": { "type": "number", "minimum": 0 },
+              "category": { "type": "string", "minLength": 1 },
+              "image": { "type": "string", "minLength": 1 },
+              "notePrompt": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,25 @@
+{
+  "status": "FAIL",
+  "gates": [
+    {
+      "name": "Gate 1: Schema Validation",
+      "status": "FAIL",
+      "message": "no schema with key or ref \"https://json-schema.org/draft/2020-12/schema\""
+    },
+    {
+      "name": "Gate 2: Hardcode Scan",
+      "status": "SKIPPED"
+    },
+    {
+      "name": "Gate 3: WhatsApp Integrity",
+      "status": "SKIPPED"
+    }
+  ],
+  "failures": [
+    {
+      "gate": "Gate 1: Schema Validation",
+      "message": "no schema with key or ref \"https://json-schema.org/draft/2020-12/schema\""
+    }
+  ],
+  "at": "2026-02-17T20:43:38.783Z"
+}
