@@ -3,7 +3,7 @@
   "$id": "https://omega.example/schema/omega-mart-lite.config.schema.json",
   "title": "Omega Mart Lite Config",
   "type": "object",
-  "required": ["configVersion", "brand", "contact", "money", "theme", "tracking", "catalog"],
+  "required": ["configVersion", "brand", "contact", "money", "theme", "tracking", "catalog", "copy"],
   "properties": {
     "configVersion": { "type": "string", "minLength": 1 },
     "brand": {
@@ -82,6 +82,36 @@
             "additionalProperties": false
           }
         }
+      },
+      "additionalProperties": false
+    },
+    "copy": {
+      "type": "object",
+      "required": [
+        "addToCart",
+        "cart",
+        "emptyCart",
+        "openCart",
+        "closeCart",
+        "removeItem",
+        "quantity",
+        "subtotal",
+        "delivery",
+        "total",
+        "checkout"
+      ],
+      "properties": {
+        "addToCart": { "type": "string", "minLength": 1 },
+        "cart": { "type": "string", "minLength": 1 },
+        "emptyCart": { "type": "string", "minLength": 1 },
+        "openCart": { "type": "string", "minLength": 1 },
+        "closeCart": { "type": "string", "minLength": 1 },
+        "removeItem": { "type": "string", "minLength": 1 },
+        "quantity": { "type": "string", "minLength": 1 },
+        "subtotal": { "type": "string", "minLength": 1 },
+        "delivery": { "type": "string", "minLength": 1 },
+        "total": { "type": "string", "minLength": 1 },
+        "checkout": { "type": "string", "minLength": 1 }
       },
       "additionalProperties": false
     }

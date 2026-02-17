@@ -17,7 +17,7 @@ Status: PASS
 
 ```json
 {
-  "filesScanned": 3,
+  "filesScanned": 12,
   "findings": 0,
   "exclusions": [
     "public/config/**",

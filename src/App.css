@@ -1,0 +1,43 @@
+#app-root {
+  box-sizing: border-box;
+}
+
+.app-shell {
+  min-height: 100vh;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.2rem;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.app-shell__header {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.app-shell__cart-toggle {
+  border: 1px solid var(--theme-accent);
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0.6rem 0.9rem;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.app-shell__cart-toggle:hover {
+  transform: translateY(-1px);
+}
+
+.app-shell__cart-toggle:active {
+  transform: translateY(0);
+  opacity: 0.85;
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    padding: 0.85rem;
+  }
+}

@@ -1,0 +1,45 @@
+.signature-layer {
+  position: relative;
+  min-height: 100vh;
+  background: var(--theme-background);
+  color: var(--theme-text);
+  overflow: hidden;
+}
+
+.signature-layer__base,
+.signature-layer__mesh,
+.signature-layer__grid,
+.signature-layer__noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.signature-layer__base {
+  background: var(--theme-background);
+}
+
+.signature-layer__mesh {
+  background: var(--theme-mesh-gradient);
+  opacity: 0.8;
+}
+
+.signature-layer__grid {
+  background-image:
+    linear-gradient(to right, var(--theme-accent) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--theme-accent-2) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  opacity: 0.18;
+}
+
+.signature-layer__noise {
+  background-image: radial-gradient(var(--theme-text) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+
+.signature-layer__content {
+  position: relative;
+  z-index: 1;
+}

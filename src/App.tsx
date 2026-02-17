@@ -1,9 +1,97 @@
-import { ConfigProvider } from './config/ConfigProvider'
+import { useEffect, useMemo, useState } from 'react'
+import { ConfigProvider, useConfig } from './config/ConfigProvider'
+import type { CatalogItem } from './config/schema'
+import { CatalogGrid } from './features/catalog/CatalogGrid'
+import { CartDrawer } from './features/cart/CartDrawer'
+import {
+  selectCartItemCount,
+  selectCartSubtotal,
+  toWhatsAppItems,
+  useCartStore,
+} from './features/cart/cartStore'
+import { generateWhatsAppLink } from './lib/whatsapp'
+import { SignatureLayer } from './ui/SignatureLayer'
+import './App.css'
+
+function AppShell() {
+  const config = useConfig()
+  const [cartState, dispatch] = useCartStore()
+  const [isCartOpen, setIsCartOpen] = useState(false)
+
+  useEffect(() => {
+    document.title = config.brand.name
+  }, [config.brand.name])
+
+  const cartItemCount = useMemo(() => selectCartItemCount(cartState), [cartState])
+  const subtotal = useMemo(() => selectCartSubtotal(cartState), [cartState])
+  const total = subtotal + config.money.deliveryFee
+  const checkoutItems = useMemo(() => toWhatsAppItems(cartState), [cartState])
+
+  const handleAddToCart = (product: CatalogItem) => {
+    dispatch({ type: 'ADD_ITEM', payload: product })
+    setIsCartOpen(true)
+  }
+
+  const handleCheckout = () => {
+    const checkoutUrl = generateWhatsAppLink(
+      config.contact.whatsappPhoneE164,
+      checkoutItems,
+      config.money.currency,
+      config.money.deliveryFee,
+      {
+        cart: config.copy.cart,
+        quantity: config.copy.quantity,
+        subtotal: config.copy.subtotal,
+        delivery: config.copy.delivery,
+        total: config.copy.total,
+      },
+    )
+    window.location.assign(checkoutUrl)
+  }
+
+  return (
+    <SignatureLayer theme={config.theme}>
+      <div id="app-root" className="app-shell">
+        <div className="app-shell__header">
+          <button
+            type="button"
+            className="app-shell__cart-toggle"
+            onClick={() => setIsCartOpen(true)}
+          >
+            {`${config.copy.openCart} (${cartItemCount})`}
+          </button>
+        </div>
+
+        <CatalogGrid
+          products={config.catalog.products}
+          currency={config.money.currency}
+          addToCartLabel={config.copy.addToCart}
+          onAdd={handleAddToCart}
+        />
+
+        <CartDrawer
+          isOpen={isCartOpen}
+          items={cartState.items}
+          currency={config.money.currency}
+          subtotal={subtotal}
+          deliveryFee={config.money.deliveryFee}
+          total={total}
+          copy={config.copy}
+          onClose={() => setIsCartOpen(false)}
+          onIncreaseQty={(id) => dispatch({ type: 'INCREASE_QTY', payload: { id } })}
+          onDecreaseQty={(id) => dispatch({ type: 'DECREASE_QTY', payload: { id } })}
+          onRemoveItem={(id) => dispatch({ type: 'REMOVE_ITEM', payload: { id } })}
+          onCheckout={handleCheckout}
+        />
+      </div>
+    </SignatureLayer>
+  )
+}
 
 function App() {
   return (
     <ConfigProvider>
-      <div id="app-root" />
+      <AppShell />
     </ConfigProvider>
   )
 }

@@ -48,6 +48,20 @@ export interface Catalog {
   products: CatalogItem[]
 }
 
+export interface Copy {
+  addToCart: string
+  cart: string
+  emptyCart: string
+  openCart: string
+  closeCart: string
+  removeItem: string
+  quantity: string
+  subtotal: string
+  delivery: string
+  total: string
+  checkout: string
+}
+
 export interface StoreConfig {
   configVersion: string
   brand: Brand
@@ -56,4 +70,5 @@ export interface StoreConfig {
   theme: Theme
   tracking: Tracking
   catalog: Catalog
+  copy: Copy
 }

@@ -49,5 +49,18 @@
         "notePrompt": "Sugar level?"
       }
     ]
+  },
+  "copy": {
+    "addToCart": "Add to cart",
+    "cart": "Cart",
+    "emptyCart": "Empty cart",
+    "openCart": "Open cart",
+    "closeCart": "Close",
+    "removeItem": "Remove",
+    "quantity": "Qty",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "total": "Total",
+    "checkout": "Checkout"
   }
 }
