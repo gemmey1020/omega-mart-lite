@@ -26,7 +26,7 @@
     "meshStops": ["#0ea5e933", "#22d3ee22", "#a855f722"]
   },
   "tracking": {
-    "events": ["view_item", "add_to_cart", "begin_checkout", "whatsapp_click"],
+    "events": ["view_item", "view_cart", "add_to_cart", "begin_checkout", "whatsapp_click"],
     "attributionKeys": ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer"]
   },
   "catalog": {

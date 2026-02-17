@@ -47,11 +47,19 @@ function AppShell() {
         qty: 1,
       },
     })
+    trackEvent('view_cart', {
+      cart: {
+        itemCount: cartItemCount + 1,
+        subtotal: subtotal + product.price,
+        deliveryFee: config.money.deliveryFee,
+        total: subtotal + product.price + config.money.deliveryFee,
+      },
+    })
     setIsCartOpen(true)
   }
 
   const handleOpenCartDrawer = () => {
-    trackEvent('begin_checkout', {
+    trackEvent('view_cart', {
       cart: {
         itemCount: cartItemCount,
         subtotal,

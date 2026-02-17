@@ -8,6 +8,7 @@ const STORE_CONFIG_PATH = path.join(ROOT, 'public', 'config', 'store.config.json
 const CONFIG_SCHEMA_PATH = path.join(ROOT, 'public', 'config', 'config.schema.json')
 const HARD_CODE_ALLOWLIST_PATH = path.join(ROOT, 'HARDCODE_ALLOWLIST.txt')
 const REQUIRED_TRACKING_EVENTS = [
+  'view_cart',
   'add_to_cart',
   'begin_checkout',
   'whatsapp_click',
