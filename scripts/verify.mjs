@@ -29,6 +29,12 @@ function write(filePath, content) {
   fs.writeFileSync(filePath, content, 'utf8')
 }
 
+function removeIfExists(filePath) {
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath)
+  }
+}
+
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'))
 }
@@ -349,6 +355,12 @@ function writeFailReports(gates, failures) {
 
 function run() {
   ensureDir(REPORTS_DIR)
+  removeIfExists(path.join(REPORTS_DIR, 'gates.PASS.json'))
+  removeIfExists(path.join(REPORTS_DIR, 'gates.PASS.md'))
+  removeIfExists(path.join(REPORTS_DIR, 'gates.FAIL.json'))
+  removeIfExists(path.join(REPORTS_DIR, 'gates.FAIL.md'))
+  removeIfExists(path.join(REPORTS_DIR, 'audit.PASS.md'))
+  removeIfExists(path.join(REPORTS_DIR, 'audit.FAIL.md'))
 
   const gates = []
   const failures = []
