@@ -1,4 +1,4 @@
-export const SUPPORTED_CONFIG_VERSIONS = ['1.0.0'] as const
+export const SUPPORTED_CONFIG_VERSIONS = ['1.0.0', '1.1.0'] as const
 
 export interface Brand {
   name: string

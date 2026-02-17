@@ -8,7 +8,7 @@ const STORE_CONFIG_PATH = path.join(ROOT, 'public', 'config', 'store.config.json
 const CONFIG_SCHEMA_PATH = path.join(ROOT, 'public', 'config', 'config.schema.json')
 const HARD_CODE_ALLOWLIST_PATH = path.join(ROOT, 'HARDCODE_ALLOWLIST.txt')
 
-const SUPPORTED_CONFIG_VERSIONS = ['1.0.0']
+const SUPPORTED_CONFIG_VERSIONS = ['1.0.0', '1.1.0']
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.json', '.css', '.html'])
 
 class GateError extends Error {
@@ -115,19 +115,19 @@ function collectScanFiles() {
   return files
 }
 
-function generateWhatsAppLinkForGate(phone, items, currency, deliveryFee) {
+function generateWhatsAppLinkForGate(phone, items, currency, deliveryFee, copy) {
   const sanitizedPhone = String(phone).replace(/\D/g, '')
   const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0)
   const total = subtotal + deliveryFee
-  const lines = ['Order']
+  const lines = [copy.cart]
 
   for (const item of items) {
-    lines.push(`- ${item.title}: ${item.qty} x ${currency} ${item.price} = ${currency} ${item.price * item.qty}`)
+    lines.push(`- ${item.title}: ${copy.quantity} ${item.qty} x ${currency} ${item.price} = ${currency} ${item.price * item.qty}`)
   }
 
-  lines.push(`Subtotal: ${currency} ${subtotal}`)
-  lines.push(`Delivery: ${currency} ${deliveryFee}`)
-  lines.push(`Total: ${currency} ${total}`)
+  lines.push(`${copy.subtotal}: ${currency} ${subtotal}`)
+  lines.push(`${copy.delivery}: ${currency} ${deliveryFee}`)
+  lines.push(`${copy.total}: ${currency} ${total}`)
 
   const fullText = lines.join('\n')
   const fullUrl = `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(fullText)}`
@@ -136,7 +136,7 @@ function generateWhatsAppLinkForGate(phone, items, currency, deliveryFee) {
   }
 
   const itemCount = items.reduce((count, item) => count + item.qty, 0)
-  const compactText = `${itemCount} items - Total: ${currency} ${total}`
+  const compactText = `${copy.quantity} ${itemCount} - ${copy.total}: ${currency} ${total}`
   return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(compactText)}`
 }
 
@@ -254,13 +254,32 @@ function runGateWhatsAppIntegrity() {
     isPlainObject(config.money) && typeof config.money.deliveryFee === 'number'
       ? config.money.deliveryFee
       : fallbackDeliveryFee
+  const copy =
+    isPlainObject(config.copy) &&
+    typeof config.copy.cart === 'string' &&
+    typeof config.copy.quantity === 'string' &&
+    typeof config.copy.subtotal === 'string' &&
+    typeof config.copy.delivery === 'string' &&
+    typeof config.copy.total === 'string'
+      ? config.copy
+      : null
+
+  if (copy === null) {
+    throw new GateError('WHATSAPP_COPY_INVALID')
+  }
 
   const sampleItems = [
     { title: 'Test Item A', price: 100, qty: 2 },
     { title: 'Test Item B', price: 50, qty: 1 },
   ]
 
-  const link = generateWhatsAppLinkForGate(phone, sampleItems, currency, deliveryFee)
+  const link = generateWhatsAppLinkForGate(
+    phone,
+    sampleItems,
+    currency,
+    deliveryFee,
+    copy,
+  )
   if (!link.startsWith('https://wa.me/')) {
     throw new GateError('WHATSAPP_LINK_INVALID_PREFIX', { link })
   }
@@ -284,7 +303,7 @@ function runGateWhatsAppIntegrity() {
 
   const expectedTotal = 250 + deliveryFee
   const totalRegex = new RegExp(
-    `Total:\\s*${escapeRegExp(currency)}\\s*(\\d+(?:\\.\\d+)?)`,
+    `${escapeRegExp(copy.total)}:\\s*${escapeRegExp(currency)}\\s*(\\d+(?:\\.\\d+)?)`,
   )
   const totalMatch = decodedText.match(totalRegex)
   if (!totalMatch) {
