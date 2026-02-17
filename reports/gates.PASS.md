@@ -5,9 +5,10 @@ Status: PASS
 
 ```json
 {
-  "configVersion": "1.0.0",
+  "configVersion": "1.1.0",
   "supportedVersions": [
-    "1.0.0"
+    "1.0.0",
+    "1.1.0"
   ]
 }
 ```
@@ -33,6 +34,6 @@ Status: PASS
 {
   "expectedTotal": 310,
   "parsedTotal": 310,
-  "urlLength": 235
+  "urlLength": 246
 }
 ```

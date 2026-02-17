@@ -5,9 +5,10 @@
       "name": "Gate 1: Schema Validation",
       "status": "PASS",
       "details": {
-        "configVersion": "1.0.0",
+        "configVersion": "1.1.0",
         "supportedVersions": [
-          "1.0.0"
+          "1.0.0",
+          "1.1.0"
         ]
       }
     },
@@ -29,9 +30,9 @@
       "details": {
         "expectedTotal": 310,
         "parsedTotal": 310,
-        "urlLength": 235
+        "urlLength": 246
       }
     }
   ],
-  "at": "2026-02-17T21:40:37.096Z"
+  "at": "2026-02-17T23:03:57.376Z"
 }
