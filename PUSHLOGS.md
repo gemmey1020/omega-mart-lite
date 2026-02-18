@@ -331,3 +331,42 @@ Rules: append-only and one entry per prompt run.
   - reports/lighthouse.mobile.run3.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T10:39:59.183Z | Ω-MART-LH-SEO-FIX-005 | codex
+- timestamp: 2026-02-18T10:39:59.183Z
+- prompt_id: Ω-MART-LH-SEO-FIX-005
+- ai: codex
+- summary: fix Lighthouse SEO to >=90 with minimal meta/lang/title/alt adjustments
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T10:39:33.310Z
+- changed_files:
+  - reports/audit.FAIL.md
+  - reports/gates.FAIL.json
+  - reports/gates.FAIL.md
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+  - reports/lighthouse.mobile.summary.md
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T10:41:04.708Z | Ω-MART-LH-SEO-FIX-005 | codex
+- timestamp: 2026-02-18T10:41:04.708Z
+- prompt_id: Ω-MART-LH-SEO-FIX-005
+- ai: codex
+- summary: record last commit for Ω-MART-LH-SEO-FIX-005
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T10:40:53.125Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/audit.FAIL.md
+  - reports/gates.FAIL.json
+  - reports/gates.FAIL.md
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+  - reports/lighthouse.mobile.summary.md
+- commit_message: chore: add pushlogs instrumentation
+

@@ -1,4 +1,4 @@
-# GATES FAIL
+# GATES PASS
 
 ## Gate 1: Schema Validation
 Status: PASS
@@ -55,20 +55,19 @@ Status: PASS
 ```
 
 ## Gate 5: Lighthouse Mobile
-Status: FAIL
-Message: LIGHTHOUSE_THRESHOLD_FAILED
+Status: PASS
 
 ```json
 {
+  "url": "http://127.0.0.1:4173/",
+  "mode": "mobile",
+  "runs": 3,
   "threshold": 90,
-  "medianScores": {
+  "scores": {
     "performance": 98,
     "accessibility": 93,
     "best-practices": 96,
-    "seo": 83
-  },
-  "failureReasons": [
-    "seo median 83 is below 90"
-  ]
+    "seo": 92
+  }
 }
 ```
