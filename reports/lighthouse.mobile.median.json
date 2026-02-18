@@ -4,11 +4,11 @@
   "mode": "mobile",
   "runs": 3,
   "scores": {
-    "performance": 98,
+    "performance": 95,
     "accessibility": 93,
     "best-practices": 96,
     "seo": 92
   },
   "threshold": 90,
-  "at": "2026-02-18T10:50:46.099Z"
+  "at": "2026-02-18T10:55:09.976Z"
 }
