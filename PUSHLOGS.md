@@ -265,3 +265,36 @@ Rules: append-only and one entry per prompt run.
   - reports/lighthouse.mobile.run3.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T09:34:41.731Z | Ω-MART-LH-CI-002 | codex
+- timestamp: 2026-02-18T09:34:41.731Z
+- prompt_id: Ω-MART-LH-CI-002
+- ai: codex
+- summary: CI: setup Chrome + build before verify for Gate 5
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T09:33:36.874Z
+- changed_files:
+  - reports/gates.PASS.json
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T09:35:16.973Z | Ω-MART-LH-CI-002 | codex
+- timestamp: 2026-02-18T09:35:16.973Z
+- prompt_id: Ω-MART-LH-CI-002
+- ai: codex
+- summary: record last commit for Ω-MART-LH-CI-002
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T09:33:36.874Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+- commit_message: chore: add pushlogs instrumentation
+
