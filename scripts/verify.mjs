@@ -1,5 +1,7 @@
 import fs from 'node:fs'
+import http from 'node:http'
 import path from 'node:path'
+import { execFileSync, spawn } from 'node:child_process'
 import Ajv2020 from 'ajv/dist/2020.js'
 
 const ROOT = process.cwd()
@@ -7,6 +9,17 @@ const REPORTS_DIR = path.join(ROOT, 'reports')
 const STORE_CONFIG_PATH = path.join(ROOT, 'public', 'config', 'store.config.json')
 const CONFIG_SCHEMA_PATH = path.join(ROOT, 'public', 'config', 'config.schema.json')
 const HARD_CODE_ALLOWLIST_PATH = path.join(ROOT, 'HARDCODE_ALLOWLIST.txt')
+const LIGHTHOUSE_URL = 'http://127.0.0.1:4173/'
+const LIGHTHOUSE_PORT = '4173'
+const LIGHTHOUSE_THRESHOLD = 90
+const LIGHTHOUSE_RUN_COUNT = 3
+const LIGHTHOUSE_RUN_PATHS = [
+  path.join(REPORTS_DIR, 'lighthouse.mobile.run1.json'),
+  path.join(REPORTS_DIR, 'lighthouse.mobile.run2.json'),
+  path.join(REPORTS_DIR, 'lighthouse.mobile.run3.json'),
+]
+const LIGHTHOUSE_MEDIAN_PATH = path.join(REPORTS_DIR, 'lighthouse.mobile.median.json')
+const LIGHTHOUSE_SUMMARY_PATH = path.join(REPORTS_DIR, 'lighthouse.mobile.summary.md')
 const REQUIRED_TRACKING_EVENTS = [
   'view_cart',
   'add_to_cart',
@@ -21,6 +34,14 @@ class GateError extends Error {
   constructor(message, details) {
     super(message)
     this.name = 'GateError'
+    this.details = details
+  }
+}
+
+class GateSkipped extends Error {
+  constructor(message, details) {
+    super(message)
+    this.name = 'GateSkipped'
     this.details = details
   }
 }
@@ -45,6 +66,10 @@ function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'))
 }
 
+function writeJson(filePath, payload) {
+  write(filePath, JSON.stringify(payload, null, 2))
+}
+
 function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -55,6 +80,12 @@ function toPosix(relativePath) {
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
 }
 
 function loadAllowlistEntries() {
@@ -394,6 +425,329 @@ function runGateTrackingIntegrity() {
   }
 }
 
+function isCiEnvironment() {
+  return String(process.env.CI ?? '').toLowerCase() === 'true'
+}
+
+function createLighthouseMedianPayload(status, reason, scores) {
+  return {
+    status,
+    ...(reason ? { reason } : {}),
+    url: LIGHTHOUSE_URL,
+    mode: 'mobile',
+    runs: LIGHTHOUSE_RUN_COUNT,
+    scores,
+    threshold: LIGHTHOUSE_THRESHOLD,
+    at: new Date().toISOString(),
+  }
+}
+
+function writeLighthouseSkippedArtifacts(reason) {
+  const basePayload = {
+    status: 'SKIPPED',
+    reason,
+    url: LIGHTHOUSE_URL,
+    mode: 'mobile',
+  }
+
+  for (let runIndex = 0; runIndex < LIGHTHOUSE_RUN_COUNT; runIndex += 1) {
+    writeJson(LIGHTHOUSE_RUN_PATHS[runIndex], {
+      ...basePayload,
+      run: runIndex + 1,
+      at: new Date().toISOString(),
+    })
+  }
+
+  writeJson(
+    LIGHTHOUSE_MEDIAN_PATH,
+    createLighthouseMedianPayload('SKIPPED', reason, {
+      performance: 0,
+      accessibility: 0,
+      'best-practices': 0,
+      seo: 0,
+    }),
+  )
+
+  const summary = [
+    '# Lighthouse Mobile Summary',
+    '',
+    `URL: ${LIGHTHOUSE_URL}`,
+    'Per-run scores: SKIPPED',
+    'Median scores: SKIPPED',
+    'Decision: SKIPPED',
+    `Failure reasons: ${reason}`,
+    '',
+  ].join('\n')
+  write(LIGHTHOUSE_SUMMARY_PATH, summary)
+}
+
+function resolveLighthouseRunner() {
+  try {
+    execFileSync('npx', ['--no-install', 'lighthouse', '--version'], {
+      cwd: ROOT,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    return { command: 'npx', argsPrefix: ['--no-install', 'lighthouse'] }
+  } catch {}
+
+  try {
+    execFileSync('lighthouse', ['--version'], {
+      cwd: ROOT,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    return { command: 'lighthouse', argsPrefix: [] }
+  } catch {}
+
+  return null
+}
+
+function isPrerequisiteError(errorMessage) {
+  const normalized = errorMessage.toLowerCase()
+  return (
+    normalized.includes('chrome') ||
+    normalized.includes('chromium') ||
+    normalized.includes('could not find') ||
+    normalized.includes('no usable browser') ||
+    normalized.includes('failed to connect') ||
+    normalized.includes('econnrefused') ||
+    normalized.includes('port 4173')
+  )
+}
+
+function httpProbe(url) {
+  return new Promise((resolve, reject) => {
+    const request = http.get(url, (response) => {
+      response.resume()
+      if (
+        typeof response.statusCode === 'number' &&
+        response.statusCode >= 200 &&
+        response.statusCode < 500
+      ) {
+        resolve()
+        return
+      }
+      reject(new Error(`Preview probe status ${response.statusCode ?? 'unknown'}`))
+    })
+
+    request.setTimeout(1500, () => {
+      request.destroy(new Error('Preview probe timeout'))
+    })
+
+    request.on('error', (error) => {
+      reject(error)
+    })
+  })
+}
+
+async function waitForPreviewReady(url, previewProcess) {
+  const maxAttempts = 60
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    if (previewProcess.exitCode !== null) {
+      throw new Error(`Preview server exited before ready (code ${previewProcess.exitCode})`)
+    }
+
+    try {
+      await httpProbe(url)
+      return
+    } catch {}
+
+    await sleep(500)
+  }
+
+  throw new Error(`Preview server not reachable at ${url}`)
+}
+
+function stopProcess(processRef) {
+  if (processRef && processRef.exitCode === null) {
+    processRef.kill('SIGTERM')
+  }
+}
+
+function runLighthouseCli(runner, runPath) {
+  const args = [
+    ...runner.argsPrefix,
+    LIGHTHOUSE_URL,
+    '--emulated-form-factor=mobile',
+    '--only-categories=performance,accessibility,best-practices,seo',
+    '--output=json',
+    `--output-path=${runPath}`,
+    '--quiet',
+    '--no-enable-error-reporting',
+    '--chrome-flags=--headless --no-sandbox --disable-gpu',
+  ]
+
+  execFileSync(runner.command, args, {
+    cwd: ROOT,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+}
+
+function extractLighthouseScores(report, runIndex) {
+  if (!isPlainObject(report) || !isPlainObject(report.categories)) {
+    throw new GateError('LIGHTHOUSE_REPORT_INVALID', {
+      run: runIndex,
+      reason: 'Missing categories object',
+    })
+  }
+
+  const categories = report.categories
+  const keys = ['performance', 'accessibility', 'best-practices', 'seo']
+  const result = {}
+
+  for (const key of keys) {
+    const category = categories[key]
+    const rawScore = isPlainObject(category) ? category.score : null
+    if (typeof rawScore !== 'number') {
+      throw new GateError('LIGHTHOUSE_REPORT_INVALID', {
+        run: runIndex,
+        reason: `Missing numeric score for ${key}`,
+      })
+    }
+    result[key] = Math.round(rawScore * 100)
+  }
+
+  return result
+}
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b)
+  return sorted[Math.floor(sorted.length / 2)]
+}
+
+function writeLighthouseSummary(runScores, medianScores, decision, reasons) {
+  const lines = ['# Lighthouse Mobile Summary', '', `URL: ${LIGHTHOUSE_URL}`, '']
+
+  lines.push('Per-run scores:')
+  for (let runIndex = 0; runIndex < runScores.length; runIndex += 1) {
+    const score = runScores[runIndex]
+    lines.push(
+      `- run${runIndex + 1}: performance=${score.performance}, accessibility=${score.accessibility}, best-practices=${score['best-practices']}, seo=${score.seo}`,
+    )
+  }
+
+  lines.push('')
+  lines.push('Median scores:')
+  lines.push(
+    `- performance=${medianScores.performance}, accessibility=${medianScores.accessibility}, best-practices=${medianScores['best-practices']}, seo=${medianScores.seo}`,
+  )
+  lines.push('')
+  lines.push(`Decision: ${decision}`)
+  if (reasons.length === 0) {
+    lines.push('Failure reasons: none')
+  } else {
+    lines.push('Failure reasons:')
+    for (const reason of reasons) {
+      lines.push(`- ${reason}`)
+    }
+  }
+  lines.push('')
+
+  write(LIGHTHOUSE_SUMMARY_PATH, lines.join('\n'))
+}
+
+async function runGateLighthouseMobile() {
+  for (const runPath of LIGHTHOUSE_RUN_PATHS) {
+    removeIfExists(runPath)
+  }
+  removeIfExists(LIGHTHOUSE_MEDIAN_PATH)
+  removeIfExists(LIGHTHOUSE_SUMMARY_PATH)
+
+  const isCi = isCiEnvironment()
+  const runner = resolveLighthouseRunner()
+  if (runner === null) {
+    const reason = 'Lighthouse CLI is unavailable.'
+    if (isCi) {
+      throw new GateError('LIGHTHOUSE_PREREQUISITES_MISSING', { reason })
+    }
+    writeLighthouseSkippedArtifacts(reason)
+    throw new GateSkipped('LIGHTHOUSE_SKIPPED', { reason })
+  }
+
+  const previewProcess = spawn(
+    'npm',
+    ['run', 'preview', '--', '--host', '127.0.0.1', '--port', LIGHTHOUSE_PORT, '--strictPort'],
+    {
+      cwd: ROOT,
+      stdio: ['ignore', 'ignore', 'ignore'],
+    },
+  )
+
+  try {
+    await waitForPreviewReady(LIGHTHOUSE_URL, previewProcess)
+  } catch (error) {
+    stopProcess(previewProcess)
+    const reason = error instanceof Error ? error.message : String(error)
+    if (isCi) {
+      throw new GateError('LIGHTHOUSE_PREVIEW_UNAVAILABLE', { reason })
+    }
+    writeLighthouseSkippedArtifacts(reason)
+    throw new GateSkipped('LIGHTHOUSE_SKIPPED', { reason })
+  }
+
+  const runScores = []
+
+  try {
+    for (let runIndex = 0; runIndex < LIGHTHOUSE_RUN_COUNT; runIndex += 1) {
+      const runPath = LIGHTHOUSE_RUN_PATHS[runIndex]
+      try {
+        runLighthouseCli(runner, runPath)
+      } catch (error) {
+        const reason =
+          error instanceof Error ? error.message : String(error)
+        if (isPrerequisiteError(reason)) {
+          if (isCi) {
+            throw new GateError('LIGHTHOUSE_PREREQUISITES_MISSING', { reason })
+          }
+          writeLighthouseSkippedArtifacts(reason)
+          throw new GateSkipped('LIGHTHOUSE_SKIPPED', { reason })
+        }
+        throw new GateError('LIGHTHOUSE_RUN_FAILED', { run: runIndex + 1, reason })
+      }
+
+      const parsedRun = readJson(runPath)
+      const scores = extractLighthouseScores(parsedRun, runIndex + 1)
+      runScores.push(scores)
+    }
+  } finally {
+    stopProcess(previewProcess)
+  }
+
+  const medianScores = {
+    performance: median(runScores.map((score) => score.performance)),
+    accessibility: median(runScores.map((score) => score.accessibility)),
+    'best-practices': median(runScores.map((score) => score['best-practices'])),
+    seo: median(runScores.map((score) => score.seo)),
+  }
+
+  const failureReasons = Object.entries(medianScores)
+    .filter(([, score]) => score < LIGHTHOUSE_THRESHOLD)
+    .map(([category, score]) => `${category} median ${score} is below ${LIGHTHOUSE_THRESHOLD}`)
+
+  const decision = failureReasons.length === 0 ? 'PASS' : 'FAIL'
+
+  writeJson(
+    LIGHTHOUSE_MEDIAN_PATH,
+    createLighthouseMedianPayload(decision, undefined, medianScores),
+  )
+  writeLighthouseSummary(runScores, medianScores, decision, failureReasons)
+
+  if (failureReasons.length > 0) {
+    throw new GateError('LIGHTHOUSE_THRESHOLD_FAILED', {
+      threshold: LIGHTHOUSE_THRESHOLD,
+      medianScores,
+      failureReasons,
+    })
+  }
+
+  return {
+    url: LIGHTHOUSE_URL,
+    mode: 'mobile',
+    runs: LIGHTHOUSE_RUN_COUNT,
+    threshold: LIGHTHOUSE_THRESHOLD,
+    scores: medianScores,
+  }
+}
+
 function toMarkdown(gates, status) {
   const lines = [`# GATES ${status}`, '']
   for (const gate of gates) {
@@ -440,7 +794,7 @@ function writeFailReports(gates, failures) {
   )
 }
 
-function run() {
+async function run() {
   ensureDir(REPORTS_DIR)
   removeIfExists(path.join(REPORTS_DIR, 'gates.PASS.json'))
   removeIfExists(path.join(REPORTS_DIR, 'gates.PASS.md'))
@@ -456,6 +810,7 @@ function run() {
     { name: 'Gate 2: Hardcode Scan', run: runGateHardcodeScan },
     { name: 'Gate 3: WhatsApp Integrity', run: runGateWhatsAppIntegrity },
     { name: 'Gate 4: Tracking Integrity', run: runGateTrackingIntegrity },
+    { name: 'Gate 5: Lighthouse Mobile', run: runGateLighthouseMobile },
   ]
 
   let failed = false
@@ -467,13 +822,23 @@ function run() {
     }
 
     try {
-      const details = definition.run()
+      const details = await definition.run()
       gates.push({
         name: definition.name,
         status: 'PASS',
         details,
       })
     } catch (error) {
+      if (error instanceof GateSkipped) {
+        gates.push({
+          name: definition.name,
+          status: 'SKIPPED',
+          message: error.message,
+          details: error.details,
+        })
+        continue
+      }
+
       const message = error instanceof Error ? error.message : String(error)
       const details = error instanceof GateError ? error.details : undefined
       gates.push({
@@ -500,4 +865,8 @@ function run() {
   process.exit(0)
 }
 
-run()
+run().catch((error) => {
+  const message = error instanceof Error ? error.message : String(error)
+  writeFailReports([], [{ gate: 'verify.mjs', message }])
+  process.exit(1)
+})
