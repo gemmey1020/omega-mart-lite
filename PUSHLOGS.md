@@ -370,3 +370,38 @@ Rules: append-only and one entry per prompt run.
   - reports/lighthouse.mobile.summary.md
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T10:51:27.228Z | Ω-MART-LH-DOCS-SEO-NOTES-006 | codex
+- timestamp: 2026-02-18T10:51:27.228Z
+- prompt_id: Ω-MART-LH-DOCS-SEO-NOTES-006
+- ai: codex
+- summary: docs: add common SEO failure notes for Gate 5
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T10:50:46.100Z
+- changed_files:
+  - reports/gates.PASS.json
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+  - reports/lighthouse.mobile.summary.md
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T10:51:40.438Z | Ω-MART-LH-DOCS-SEO-NOTES-006 | codex
+- timestamp: 2026-02-18T10:51:40.438Z
+- prompt_id: Ω-MART-LH-DOCS-SEO-NOTES-006
+- ai: codex
+- summary: record last commit for Ω-MART-LH-DOCS-SEO-NOTES-006
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T10:50:46.100Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+  - reports/lighthouse.mobile.summary.md
+- commit_message: chore: add pushlogs instrumentation
+
