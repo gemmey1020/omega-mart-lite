@@ -43,3 +43,44 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.md
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-17T23:30:35.538Z | Ω-MART-TRACKING-001 | codex
+- timestamp: 2026-02-17T23:30:35.538Z
+- prompt_id: Ω-MART-TRACKING-001
+- ai: codex
+- summary: Record commit hash for Ω-MART-TRACKING-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-17T23:30:28.575Z
+- changed_files:
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-17T23:43:54.665Z | Ω-MART-TRACKING-SEMANTICS-002 | codex
+- timestamp: 2026-02-17T23:43:54.665Z
+- prompt_id: Ω-MART-TRACKING-SEMANTICS-002
+- ai: codex
+- summary: Fix tracking semantics by moving cart-open to view_cart and restricting begin_checkout to checkout intent
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-17T23:42:53.001Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-17T23:44:15.749Z | Ω-MART-TRACKING-SEMANTICS-002 | codex
+- timestamp: 2026-02-17T23:44:15.749Z
+- prompt_id: Ω-MART-TRACKING-SEMANTICS-002
+- ai: codex
+- summary: Record commit hash for Ω-MART-TRACKING-SEMANTICS-002
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-17T23:44:07.258Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+- commit_message: chore: add pushlogs instrumentation
+

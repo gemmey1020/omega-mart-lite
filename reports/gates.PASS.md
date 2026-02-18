@@ -18,7 +18,7 @@ Status: PASS
 
 ```json
 {
-  "filesScanned": 12,
+  "filesScanned": 13,
   "findings": 0,
   "exclusions": [
     "public/config/**",
@@ -35,5 +35,21 @@ Status: PASS
   "expectedTotal": 310,
   "parsedTotal": 310,
   "urlLength": 246
+}
+```
+
+## Gate 4: Tracking Integrity
+Status: PASS
+
+```json
+{
+  "eventsCount": 5,
+  "attributionKeysCount": 6,
+  "requiredEvents": [
+    "view_cart",
+    "add_to_cart",
+    "begin_checkout",
+    "whatsapp_click"
+  ]
 }
 ```

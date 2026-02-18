@@ -16,7 +16,7 @@
       "name": "Gate 2: Hardcode Scan",
       "status": "PASS",
       "details": {
-        "filesScanned": 12,
+        "filesScanned": 13,
         "findings": 0,
         "exclusions": [
           "public/config/**",
@@ -32,7 +32,21 @@
         "parsedTotal": 310,
         "urlLength": 246
       }
+    },
+    {
+      "name": "Gate 4: Tracking Integrity",
+      "status": "PASS",
+      "details": {
+        "eventsCount": 5,
+        "attributionKeysCount": 6,
+        "requiredEvents": [
+          "view_cart",
+          "add_to_cart",
+          "begin_checkout",
+          "whatsapp_click"
+        ]
+      }
     }
   ],
-  "at": "2026-02-17T23:05:41.795Z"
+  "at": "2026-02-18T01:08:30.390Z"
 }
