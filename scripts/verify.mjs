@@ -8,6 +8,8 @@ const ROOT = process.cwd()
 const REPORTS_DIR = path.join(ROOT, 'reports')
 const STORE_CONFIG_PATH = path.join(ROOT, 'public', 'config', 'store.config.json')
 const CONFIG_SCHEMA_PATH = path.join(ROOT, 'public', 'config', 'config.schema.json')
+const CHANGELOG_PATH = path.join(ROOT, 'CHANGELOG.md')
+const PUSHLOGS_PATH = path.join(ROOT, 'PUSHLOGS.md')
 const HARD_CODE_ALLOWLIST_PATH = path.join(ROOT, 'HARDCODE_ALLOWLIST.txt')
 const LIGHTHOUSE_URL = 'http://127.0.0.1:4173/'
 const LIGHTHOUSE_PORT = '4173'
@@ -431,6 +433,216 @@ function runGateTrackingIntegrity() {
   }
 }
 
+function parsePushlogsTableCommitCells(pushlogsContent) {
+  const lines = pushlogsContent.split(/\r?\n/)
+  const rows = []
+
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (!trimmed.startsWith('|')) {
+      continue
+    }
+
+    const cells = trimmed.split('|').slice(1, -1).map((cell) => cell.trim())
+    if (cells.length === 0) {
+      continue
+    }
+
+    const isSeparator = cells.every((cell) => /^:?-{3,}:?$/.test(cell))
+    if (isSeparator) {
+      continue
+    }
+
+    rows.push(cells)
+  }
+
+  if (rows.length === 0) {
+    return []
+  }
+
+  const headerIndex = rows.findIndex((cells) =>
+    cells.some((cell) => cell.toLowerCase().includes('commit')),
+  )
+  if (headerIndex === -1) {
+    return []
+  }
+
+  const headerRow = rows[headerIndex]
+  const commitColumnIndex = headerRow.findIndex((cell) =>
+    cell.toLowerCase().includes('commit'),
+  )
+  if (commitColumnIndex === -1) {
+    return []
+  }
+
+  const commitCells = []
+  for (let index = headerIndex + 1; index < rows.length; index += 1) {
+    const row = rows[index]
+    if (row.length > commitColumnIndex) {
+      commitCells.push(row[commitColumnIndex])
+    }
+  }
+
+  return commitCells
+}
+
+function parsePushlogsPromptIds(pushlogsContent) {
+  const lines = pushlogsContent.split(/\r?\n/)
+  const promptIds = new Set()
+
+  for (const line of lines) {
+    const match = line.match(/^##\s+[^|]+\|\s*([^|]+)\s*\|/)
+    if (match) {
+      promptIds.add(match[1].trim())
+    }
+  }
+
+  return [...promptIds]
+}
+
+function extractHeadPromptId(headSubject) {
+  const match = headSubject.match(/\(([^()]+)\)\s*$/)
+  return match ? match[1].trim() : null
+}
+
+function collectTrackingWiringFiles() {
+  const files = []
+  const srcRoot = path.join(ROOT, 'src')
+
+  function walk(absolutePath, relativePath) {
+    const stat = fs.statSync(absolutePath)
+    if (stat.isDirectory()) {
+      const entries = fs.readdirSync(absolutePath)
+      for (const entry of entries) {
+        walk(path.join(absolutePath, entry), toPosix(path.join(relativePath, entry)))
+      }
+      return
+    }
+
+    if (!['.ts', '.tsx'].includes(path.extname(relativePath))) {
+      return
+    }
+
+    if (relativePath === 'src/lib/tracking.ts') {
+      return
+    }
+
+    files.push({
+      absolutePath,
+      relativePath,
+    })
+  }
+
+  if (fs.existsSync(srcRoot)) {
+    walk(srcRoot, 'src')
+  }
+
+  return files
+}
+
+function runGateGovernanceTrackingWiring() {
+  const config = readJson(STORE_CONFIG_PATH)
+  const configVersion = isPlainObject(config) ? config.configVersion : undefined
+
+  if (typeof configVersion !== 'string' || configVersion.length === 0) {
+    throw new GateError('CONFIG_VERSION_MISSING')
+  }
+
+  if (!fs.existsSync(CHANGELOG_PATH)) {
+    throw new GateError('CHANGELOG_VERSION_MISSING', {
+      reason: 'CHANGELOG.md is missing',
+      expectedHeader: `## ${configVersion}`,
+    })
+  }
+
+  const changelogContent = fs.readFileSync(CHANGELOG_PATH, 'utf8')
+  const expectedHeader = `## ${configVersion}`
+  const headerPattern = new RegExp(`^${escapeRegExp(expectedHeader)}$`, 'm')
+  if (!headerPattern.test(changelogContent)) {
+    throw new GateError('CHANGELOG_VERSION_MISSING', {
+      expectedHeader,
+    })
+  }
+
+  if (!fs.existsSync(PUSHLOGS_PATH)) {
+    throw new GateError('PUSHLOGS_HEAD_MISSING', {
+      reason: 'PUSHLOGS.md is missing',
+    })
+  }
+
+  const headHash = execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  }).trim()
+  const headShortHash = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  }).trim()
+  const headSubject = execFileSync('git', ['show', '-s', '--format=%s', 'HEAD'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  }).trim()
+
+  const pushlogsContent = fs.readFileSync(PUSHLOGS_PATH, 'utf8')
+  const commitCells = parsePushlogsTableCommitCells(pushlogsContent)
+  const hasHeadInCommitColumn = commitCells.some(
+    (cell) => cell.includes(headHash) || cell.includes(headShortHash),
+  )
+
+  let pushlogsTraceMode = 'commit-column'
+  if (!hasHeadInCommitColumn) {
+    const headPromptId = extractHeadPromptId(headSubject)
+    const promptIds = parsePushlogsPromptIds(pushlogsContent)
+    const hasHeadPromptId =
+      typeof headPromptId === 'string' && promptIds.includes(headPromptId)
+    const hasAnyLegacyEntry = promptIds.length > 0
+
+    if (!hasHeadPromptId && !hasAnyLegacyEntry) {
+      throw new GateError('PUSHLOGS_HEAD_MISSING', {
+        headHash,
+        headShortHash,
+      })
+    }
+
+    pushlogsTraceMode = hasHeadPromptId ? 'legacy-prompt-id' : 'legacy-entry'
+  }
+
+  const files = collectTrackingWiringFiles()
+  const eventLocations = {}
+  for (const event of REQUIRED_TRACKING_EVENTS) {
+    eventLocations[event] = []
+  }
+
+  const eventPattern = /trackEvent\(\s*['"]([^'"]+)['"]/g
+  for (const file of files) {
+    const content = fs.readFileSync(file.absolutePath, 'utf8')
+    for (const match of content.matchAll(eventPattern)) {
+      const eventName = match[1]
+      if (REQUIRED_TRACKING_EVENTS.includes(eventName)) {
+        eventLocations[eventName].push(file.relativePath)
+      }
+    }
+  }
+
+  const missingEvents = REQUIRED_TRACKING_EVENTS.filter(
+    (event) => eventLocations[event].length === 0,
+  )
+  if (missingEvents.length > 0) {
+    throw new GateError('TRACKING_RUNTIME_MISSING', {
+      missing: missingEvents,
+      requiredEvents: REQUIRED_TRACKING_EVENTS,
+    })
+  }
+
+  return {
+    configVersion,
+    changelogHeader: expectedHeader,
+    pushlogsTraceMode,
+    requiredEvents: REQUIRED_TRACKING_EVENTS,
+    eventLocations,
+  }
+}
+
 function isCiEnvironment() {
   return String(process.env.CI ?? '').toLowerCase() === 'true'
 }
@@ -813,6 +1025,7 @@ async function run() {
     { name: 'Gate 3: WhatsApp Integrity', run: runGateWhatsAppIntegrity },
     { name: 'Gate 4: Tracking Integrity', run: runGateTrackingIntegrity },
     { name: 'Gate 5: Lighthouse Mobile', run: runGateLighthouseMobile },
+    { name: 'Gate 6: Governance + Tracking Runtime Wiring', run: runGateGovernanceTrackingWiring },
   ]
 
   let failed = false
