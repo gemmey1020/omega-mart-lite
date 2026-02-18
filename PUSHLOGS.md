@@ -184,3 +184,28 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T07:12:13.001Z | Ω-MART-IMAGES-001 | codex
+- timestamp: 2026-02-18T07:12:13.001Z
+- prompt_id: Ω-MART-IMAGES-001
+- ai: codex
+- summary: Add product images placeholders under public/images/products (no config changes)
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T07:10:54.201Z
+- changed_files:
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T07:12:38.576Z | Ω-MART-IMAGES-001 | codex
+- timestamp: 2026-02-18T07:12:38.576Z
+- prompt_id: Ω-MART-IMAGES-001
+- ai: codex
+- summary: Record commit hash for Ω-MART-IMAGES-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T07:12:27.394Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
