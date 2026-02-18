@@ -159,3 +159,28 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T06:37:50.686Z | Ω-MART-CI-001 | codex
+- timestamp: 2026-02-18T06:37:50.686Z
+- prompt_id: Ω-MART-CI-001
+- ai: codex
+- summary: add CI workflow to run verify+tsc+build
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:37:09.423Z
+- changed_files:
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T06:38:10.188Z | Ω-MART-CI-001 | codex
+- timestamp: 2026-02-18T06:38:10.188Z
+- prompt_id: Ω-MART-CI-001
+- ai: codex
+- summary: record commit hash for Ω-MART-CI-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:37:09.423Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
