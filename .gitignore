@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 .venv*
 catalog_products.csv
+output*
+wix_package_builder.py

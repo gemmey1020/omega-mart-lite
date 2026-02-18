@@ -442,3 +442,42 @@ Rules: append-only and one entry per prompt run.
   - reports/lighthouse.mobile.summary.md
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T11:56:54.851Z | Ω-MART-GATES-DOC-001 | codex
+- timestamp: 2026-02-18T11:56:54.851Z
+- prompt_id: Ω-MART-GATES-DOC-001
+- ai: codex
+- summary: docs: add canonical gates index (1..6)
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T11:55:50.729Z
+- changed_files:
+  - .gitignore
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+  - reports/lighthouse.mobile.summary.md
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T11:57:07.396Z | Ω-MART-GATES-DOC-001 | codex
+- timestamp: 2026-02-18T11:57:07.396Z
+- prompt_id: Ω-MART-GATES-DOC-001
+- ai: codex
+- summary: record last commit for Ω-MART-GATES-DOC-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T11:55:50.729Z
+- changed_files:
+  - .gitignore
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+  - reports/lighthouse.mobile.summary.md
+- commit_message: chore: add pushlogs instrumentation
+

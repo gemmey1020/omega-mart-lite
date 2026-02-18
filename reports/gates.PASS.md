@@ -64,7 +64,7 @@ Status: PASS
   "runs": 3,
   "threshold": 90,
   "scores": {
-    "performance": 99,
+    "performance": 97,
     "accessibility": 93,
     "best-practices": 96,
     "seo": 92
