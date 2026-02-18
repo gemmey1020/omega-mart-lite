@@ -209,3 +209,28 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T08:55:28.948Z | Ω-MART-CHANGELOG-001 | codex
+- timestamp: 2026-02-18T08:55:28.948Z
+- prompt_id: Ω-MART-CHANGELOG-001
+- ai: codex
+- summary: Expand CHANGELOG with 1.0.0 baseline + fuller 1.1.0 notes (docs only)
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T08:54:32.523Z
+- changed_files:
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T08:55:49.520Z | Ω-MART-CHANGELOG-001 | codex
+- timestamp: 2026-02-18T08:55:49.520Z
+- prompt_id: Ω-MART-CHANGELOG-001
+- ai: codex
+- summary: Record commit hash for Ω-MART-CHANGELOG-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T08:55:41.336Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
