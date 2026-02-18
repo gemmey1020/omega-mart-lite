@@ -84,3 +84,28 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.md
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T06:20:22.621Z | Ω-MART-LH-DEF-001 | codex
+- timestamp: 2026-02-18T06:20:22.621Z
+- prompt_id: Ω-MART-LH-DEF-001
+- ai: codex
+- summary: define Lighthouse Gate 5 (docs only)
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:19:30.918Z
+- changed_files:
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T06:20:49.528Z | Ω-MART-LH-DEF-001 | codex
+- timestamp: 2026-02-18T06:20:49.528Z
+- prompt_id: Ω-MART-LH-DEF-001
+- ai: codex
+- summary: record last commit for Lighthouse Gate 5 docs definition
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:19:30.918Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
