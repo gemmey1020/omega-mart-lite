@@ -109,3 +109,28 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T06:32:15.820Z | Ω-MART-VIEW-ITEM-001 | codex
+- timestamp: 2026-02-18T06:32:15.820Z
+- prompt_id: Ω-MART-VIEW-ITEM-001
+- ai: codex
+- summary: Fire view_item on product interaction (no schema/UI copy changes)
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:31:35.566Z
+- changed_files:
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T06:32:43.097Z | Ω-MART-VIEW-ITEM-001 | codex
+- timestamp: 2026-02-18T06:32:43.097Z
+- prompt_id: Ω-MART-VIEW-ITEM-001
+- ai: codex
+- summary: Record commit hash for Ω-MART-VIEW-ITEM-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:32:34.251Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
