@@ -134,3 +134,28 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T06:35:10.279Z | Ω-MART-TRACKING-DOCS-001 | codex
+- timestamp: 2026-02-18T06:35:10.279Z
+- prompt_id: Ω-MART-TRACKING-DOCS-001
+- ai: codex
+- summary: add canonical tracking spec (docs only)
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:34:19.079Z
+- changed_files:
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T06:35:31.490Z | Ω-MART-TRACKING-DOCS-001 | codex
+- timestamp: 2026-02-18T06:35:31.490Z
+- prompt_id: Ω-MART-TRACKING-DOCS-001
+- ai: codex
+- summary: Record commit hash for Ω-MART-TRACKING-DOCS-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T06:34:19.079Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+- commit_message: chore: add pushlogs instrumentation
+
