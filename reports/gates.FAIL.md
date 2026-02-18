@@ -1,4 +1,4 @@
-# GATES PASS
+# GATES FAIL
 
 ## Gate 1: Schema Validation
 Status: PASS
@@ -55,11 +55,20 @@ Status: PASS
 ```
 
 ## Gate 5: Lighthouse Mobile
-Status: SKIPPED
-Message: LIGHTHOUSE_SKIPPED
+Status: FAIL
+Message: LIGHTHOUSE_THRESHOLD_FAILED
 
 ```json
 {
-  "reason": "Lighthouse CLI is unavailable."
+  "threshold": 90,
+  "medianScores": {
+    "performance": 98,
+    "accessibility": 93,
+    "best-practices": 96,
+    "seo": 83
+  },
+  "failureReasons": [
+    "seo median 83 is below 90"
+  ]
 }
 ```

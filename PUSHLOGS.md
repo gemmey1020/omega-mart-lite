@@ -298,3 +298,36 @@ Rules: append-only and one entry per prompt run.
   - reports/lighthouse.mobile.run3.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T09:57:04.354Z | Ω-MART-LH-TOOLING-003 | codex
+- timestamp: 2026-02-18T09:57:04.354Z
+- prompt_id: Ω-MART-LH-TOOLING-003
+- ai: codex
+- summary: add lighthouse dev dependency + resolve local lighthouse binary for Gate 5
+- verify_exit: 1
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T09:56:51.296Z
+- changed_files:
+  - reports/gates.PASS.json
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T09:58:26.728Z | Ω-MART-LH-TOOLING-003 | codex
+- timestamp: 2026-02-18T09:58:26.728Z
+- prompt_id: Ω-MART-LH-TOOLING-003
+- ai: codex
+- summary: record last commit for Ω-MART-LH-TOOLING-003
+- verify_exit: 1
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T09:58:19.394Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+- commit_message: chore: add pushlogs instrumentation
+
