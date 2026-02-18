@@ -80,3 +80,9 @@ Typical failure causes:
 - Verify all required artifact files are generated.
 - Address Lighthouse findings for categories below threshold.
 - Re-run 3 times and recompute medians.
+
+### Common SEO Failure Causes
+- Missing `<meta name="description">`.
+- Missing `<html lang>`.
+- Missing or empty `<title>` fallback.
+- Missing image `alt` attributes where applicable.
