@@ -38,6 +38,14 @@ function AppShell() {
   const checkoutItems = useMemo(() => toWhatsAppItems(cartState), [cartState])
 
   const handleAddToCart = (product: CatalogItem) => {
+    trackEvent('view_item', {
+      product: {
+        id: product.id,
+        title: product.title,
+        price: product.price,
+      },
+    })
+
     dispatch({ type: 'ADD_ITEM', payload: product })
     trackEvent('add_to_cart', {
       product: {
