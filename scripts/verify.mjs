@@ -13,6 +13,12 @@ const LIGHTHOUSE_URL = 'http://127.0.0.1:4173/'
 const LIGHTHOUSE_PORT = '4173'
 const LIGHTHOUSE_THRESHOLD = 90
 const LIGHTHOUSE_RUN_COUNT = 3
+const LIGHTHOUSE_LOCAL_BINARY = path.join(
+  ROOT,
+  'node_modules',
+  '.bin',
+  process.platform === 'win32' ? 'lighthouse.cmd' : 'lighthouse',
+)
 const LIGHTHOUSE_RUN_PATHS = [
   path.join(REPORTS_DIR, 'lighthouse.mobile.run1.json'),
   path.join(REPORTS_DIR, 'lighthouse.mobile.run2.json'),
@@ -482,20 +488,16 @@ function writeLighthouseSkippedArtifacts(reason) {
 }
 
 function resolveLighthouseRunner() {
-  try {
-    execFileSync('npx', ['--no-install', 'lighthouse', '--version'], {
-      cwd: ROOT,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-    return { command: 'npx', argsPrefix: ['--no-install', 'lighthouse'] }
-  } catch {}
+  if (!fs.existsSync(LIGHTHOUSE_LOCAL_BINARY)) {
+    return null
+  }
 
   try {
-    execFileSync('lighthouse', ['--version'], {
+    execFileSync(LIGHTHOUSE_LOCAL_BINARY, ['--version'], {
       cwd: ROOT,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
-    return { command: 'lighthouse', argsPrefix: [] }
+    return { command: LIGHTHOUSE_LOCAL_BINARY, argsPrefix: [] }
   } catch {}
 
   return null
