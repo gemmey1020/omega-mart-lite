@@ -234,3 +234,34 @@ Rules: append-only and one entry per prompt run.
   - reports/gates.PASS.json
 - commit_message: chore: add pushlogs instrumentation
 
+## 2026-02-18T09:25:02.209Z | Ω-MART-LH-EXEC-001 | codex
+- timestamp: 2026-02-18T09:25:02.209Z
+- prompt_id: Ω-MART-LH-EXEC-001
+- ai: codex
+- summary: implement Gate 5 Lighthouse Mobile execution + artifacts
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T09:24:40.254Z
+- changed_files:
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+- commit_message: chore: add pushlogs instrumentation
+
+## 2026-02-18T09:25:37.875Z | Ω-MART-LH-EXEC-001 | codex
+- timestamp: 2026-02-18T09:25:37.875Z
+- prompt_id: Ω-MART-LH-EXEC-001
+- ai: codex
+- summary: record last commit for Ω-MART-LH-EXEC-001
+- verify_exit: 0
+- tsc_exit: 0
+- gates_passed: PASS @ 2026-02-18T09:25:27.539Z
+- changed_files:
+  - PUSHLOGS.md
+  - reports/gates.PASS.json
+  - reports/gates.PASS.md
+  - reports/lighthouse.mobile.median.json
+  - reports/lighthouse.mobile.run1.json
+  - reports/lighthouse.mobile.run2.json
+  - reports/lighthouse.mobile.run3.json
+- commit_message: chore: add pushlogs instrumentation
+

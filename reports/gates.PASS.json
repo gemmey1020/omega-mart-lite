@@ -46,7 +46,15 @@
           "whatsapp_click"
         ]
       }
+    },
+    {
+      "name": "Gate 5: Lighthouse Mobile",
+      "status": "SKIPPED",
+      "message": "LIGHTHOUSE_SKIPPED",
+      "details": {
+        "reason": "Lighthouse CLI is unavailable."
+      }
     }
   ],
-  "at": "2026-02-18T09:21:45.416Z"
+  "at": "2026-02-18T09:28:26.185Z"
 }

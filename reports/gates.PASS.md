@@ -53,3 +53,13 @@ Status: PASS
   ]
 }
 ```
+
+## Gate 5: Lighthouse Mobile
+Status: SKIPPED
+Message: LIGHTHOUSE_SKIPPED
+
+```json
+{
+  "reason": "Lighthouse CLI is unavailable."
+}
+```
